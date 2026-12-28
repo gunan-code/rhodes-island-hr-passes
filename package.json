@@ -1,0 +1,54 @@
+{
+  "name": "arknights-pass-collection",
+  "private": true,
+  "version": "1.0.1",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:full": "tsc --noEmit && vite build --mode full",
+    "build:lite": "tsc --noEmit && vite build --mode lite",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src vite.config.ts vitest.config.ts capacitor.config.ts --max-warnings 0",
+    "test": "vitest run",
+    "thumbs": "node scripts/build-thumbs.mjs",
+    "sync:android": "pnpm build:full && node scripts/prepare-mobile-dist.mjs && cap sync android && node scripts/patch-android-gradle.mjs",
+    "sync:android:lite": "pnpm build:lite && node scripts/prepare-mobile-dist.mjs --lite && cap sync android && node scripts/patch-android-gradle.mjs",
+    "apk": "node scripts/android-build.mjs",
+    "apk:release": "node scripts/android-build.mjs release",
+    "apk:full": "pnpm sync:android && node scripts/android-build.mjs release --flavor full --rename=app-full-release.apk",
+    "apk:lite": "pnpm sync:android:lite && node scripts/android-build.mjs release --flavor lite --rename=app-lite-release.apk"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.2",
+    "@capacitor/app": "^6.0.3",
+    "@capacitor/core": "^6.2.2",
+    "@capacitor/filesystem": "^6.0.4",
+    "@capacitor/share": "^6.0.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.1",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.2",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "postcss": "^8.4.49",
+    "sharp": "^0.35.4",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "8.72.1",
+    "vite": "^5.4.11",
+    "vitest": "2.1.9"
+  }
+}

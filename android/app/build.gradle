@@ -1,0 +1,81 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+// 版本号唯一来源为 package.json；minor / patch 各保留两位，避免 versionCode 冲突。
+def packageVersion = new JsonSlurper().parse(rootProject.file('../package.json')).version.toString()
+if (!(packageVersion ==~ /\d+\.\d+\.\d+/)) {
+    throw new GradleException('package.json version 必须为 major.minor.patch')
+}
+def versionParts = packageVersion.tokenize('.').collect { it.toInteger() }
+if (versionParts[1] >= 100 || versionParts[2] >= 100) {
+    throw new GradleException('package.json version 的 minor / patch 必须小于 100')
+}
+def packageVersionCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
+
+// 正式签名：密码放在 android/keystore.properties（已 gitignore，不进库）。
+// release 绝不退回 debug 签名；分发包必须保持同一密钥，才能覆盖安装并保留用户数据。
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace "com.arknights.passcollection"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.arknights.passcollection"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode packageVersionCode
+        versionName packageVersion
+        versionNameSuffix project.hasProperty('flavorSuffix') ? "-${project.property('flavorSuffix')}" : ""
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

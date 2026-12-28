@@ -1,0 +1,19 @@
+node_modules
+dist
+.DS_Store
+*.local
+.env.local
+.env.*.local
+
+# 原始高分辨率素材与中间产物（约 1.8GB 原图 + 解析/报告 JSON，不要提交）
+assets-src/
+
+# 本地签名与 SDK 路径（密码、密钥库与本机环境绝不进库）
+android/local.properties
+android/keystore.properties
+android/app/release.keystore
+*.keystore
+*.jks
+
+# 出包成品（超过 GitHub 100MB 单文件限制，请通过 GitHub Releases 分发）
+release-apk/

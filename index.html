@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta
+      name="description"
+      content="啵柿的罗德岛人事部 — 明日方舟通行认证收集图鉴，离线免费的本机收藏管理工具"
+    />
+    <title>啵柿的罗德岛人事部</title>
+    <style>
+      /* 首帧就铺好底色，WebView 加载时不会闪一下白屏 */
+      html,
+      body {
+        margin: 0;
+        background-color: #e2e5e9;
+      }
+      html[data-theme='jieyuan'],
+      html[data-theme='jieyuan'] body {
+        background-color: #d6eae6;
+      }
+      html[data-theme='rhine'],
+      html[data-theme='rhine'] body {
+        background-color: #e9eee2;
+      }
+      html.dark,
+      html.dark body {
+        background-color: #0b0c0e;
+      }
+      html.dark[data-theme='abyss'],
+      html.dark[data-theme='abyss'] body {
+        background-color: #070c14;
+      }
+      html.dark[data-theme='reunion'],
+      html.dark[data-theme='reunion'] body {
+        background-color: #110d0b;
+      }
+    </style>
+    <script>
+      // 在首帧前就把主题类挂上，避免深/浅色之间闪一下
+      // 占位符由 Vite 插件使用 src/types.ts 的 DARK_THEMES 替换
+      (function () {
+        try {
+          var DARK = __DARK_THEMES__;
+          var COLORS = {
+            dark: '#0b0c0e',
+            abyss: '#070c14',
+            reunion: '#110d0b',
+            light: '#e2e5e9',
+            jieyuan: '#d6eae6',
+            rhine: '#e9eee2',
+          };
+          var theme = 'dark';
+          var raw = localStorage.getItem('arknights-pass-collection');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            theme =
+              (parsed && parsed.state && parsed.state.settings && parsed.state.settings.theme) ||
+              'dark';
+          }
+          var resolved =
+            theme === 'system'
+              ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : theme;
+          document.documentElement.classList.toggle('dark', DARK.indexOf(resolved) >= 0);
+          document.documentElement.setAttribute('data-theme', resolved);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta && COLORS[resolved]) meta.setAttribute('content', COLORS[resolved]);
+        } catch (e) {
+          /* 读不到就按深色走 */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
